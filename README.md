@@ -10,13 +10,13 @@ A clean, responsive website to download videos and music in **full quality and m
 | `manifest.json`, `icon.svg` | PWA support (install on phone/desktop) |
 | `backend/server.py` | Optional Python API using `yt-dlp` + `ffmpeg` for 1000+ sites |
 | `backend/Dockerfile`, `render.yaml` | One-click free backend hosting |
-| `.github/workflows/deploy.yml` | Automatic GitHub Pages deployment |
+| `sw.js` | Offline shell cache for PWA |
 
 ## Quick start (website only)
 
-1. Create a GitHub repository and upload all files from this folder (including `.nojekyll` and `.github/`).
-2. Go to **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-3. Push to `main`. Your site will be live at `https://<username>.github.io/<repo>/`.
+1. Create a GitHub repository and upload all files from this folder (including `.nojekyll`).
+2. Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch**, choose `main` and `/ (root)`, then **Save**.
+3. Your site will be live at `https://<username>.github.io/<repo>/` within a minute.
 
 Out of the box, the site supports **direct media links** (`.mp4`, `.mp3`, `.mov`, `.png`, `.jpg`, …) at original quality with no setup.
 
