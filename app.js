@@ -34,6 +34,8 @@
 
   const state = {
     apiBase: (localStorage.getItem(LS_KEY) ?? CFG.apiBase ?? "").replace(/\/+$/, ""),
+    directOnly: localStorage.getItem("dvm_direct_only") === "1",
+    engineOnline: false,
     url: "",
     info: null,        // probe result from backend
     direct: false,     // direct-link mode
@@ -108,30 +110,41 @@
 
   /* ---------- backend status ---------- */
   async function checkApi() {
-    if (!hasApi()) {
+    const stored = state.apiBase;
+    const bases = [];
+    if (hasApi()) bases.push(stored);
+    if (!state.directOnly && !bases.includes("")) bases.push("");
+    if (!bases.length) {
+      state.engineOnline = false;
       el.apiBadge.className = "badge-live offline";
       el.apiBadge.querySelector("span").textContent = "Direct links";
       el.connectCard.classList.remove("hidden");
       return false;
     }
     el.apiBadge.querySelector("span").textContent = "Connecting…";
-    try {
-      const d = await fetch(apiUrl("/api/health"));
-      if (!d.ok) throw new Error();
-      el.apiBadge.className = "badge-live online";
-      el.apiBadge.querySelector("span").textContent = "Engine online";
-      el.connectCard.classList.add("hidden");
-      return true;
-    } catch {
-      el.apiBadge.className = "badge-live offline";
-      el.apiBadge.querySelector("span").textContent = "Engine offline";
-      el.connectCard.classList.remove("hidden");
-      return false;
+    for (const base of bases) {
+      state.apiBase = base;
+      try {
+        const d = await fetch(apiUrl("/api/health"));
+        if (d.ok) {
+          state.engineOnline = true;
+          el.apiBadge.className = "badge-live online";
+          el.apiBadge.querySelector("span").textContent = "Engine online";
+          el.connectCard.classList.add("hidden");
+          return true;
+        }
+      } catch {}
     }
+    state.apiBase = stored;
+    state.engineOnline = false;
+    el.apiBadge.className = "badge-live offline";
+    el.apiBadge.querySelector("span").textContent = state.directOnly ? "Direct links" : "Engine offline";
+    el.connectCard.classList.remove("hidden");
+    return false;
   }
 
   /* ---------- analyze ---------- */
-  async function analyze(rawUrl) {
+  async function analyze(rawUrl, autoDownload = false) {
     let url;
     try { url = normalizeUrl(rawUrl); } catch (e) { toast(e.message, "error"); return; }
     state.url = url;
@@ -142,7 +155,7 @@
     el.analyzeBtn.querySelector(".btn-label").textContent = "Analyzing…";
 
     try {
-      if (hasApi()) {
+      if (state.engineOnline) {
         try {
           state.info = await fetchJson("/api/probe", {
             method: "POST",
@@ -153,6 +166,12 @@
           renderInfo(state.info);
           el.resultCard.classList.remove("hidden");
           el.resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          if (autoDownload) {
+            selectFormat("mp4");
+            el.qualitySelect.value = "best";
+            el.fpsSelect.value = "max";
+            startDownload();
+          }
           return;
         } catch (err) {
           // If backend fails on an obvious direct media link, still offer direct mode.
@@ -450,6 +469,8 @@
   function saveApi() {
     state.apiBase = el.apiInput.value.trim().replace(/\/+$/, "");
     localStorage.setItem(LS_KEY, state.apiBase);
+    state.directOnly = !state.apiBase;
+    localStorage.setItem("dvm_direct_only", state.directOnly ? "1" : "0");
     el.settingsModal.close();
     checkApi();
     toast(state.apiBase ? "Backend URL saved." : "Direct-link mode enabled.");
@@ -476,6 +497,9 @@
     el.urlInput.value = DEMO_URLS[b.dataset.demo];
     el.urlInput.focus();
   }));
+  $("quickMaxBtn").addEventListener("click", () => {
+    if (!state.busy) analyze(el.urlInput.value, true);
+  });
   $("pasteBtn").addEventListener("click", async () => {
     try { el.urlInput.value = await navigator.clipboard.readText(); toast("Pasted from clipboard."); }
     catch { toast("Clipboard unavailable — paste manually (Ctrl/Cmd + V).", "error"); }
@@ -499,11 +523,14 @@
   el.clearApiBtn.addEventListener("click", () => { el.apiInput.value = ""; saveApi(); });
   el.testApiBtn.addEventListener("click", async () => {
     const prev = state.apiBase;
+    const prevDirect = state.directOnly;
     state.apiBase = el.apiInput.value.trim().replace(/\/+$/, "");
+    state.directOnly = false;
     el.testResult.textContent = "Testing…";
     const ok = await checkApi();
     el.testResult.textContent = ok ? "✓ Backend is online and ready." : "✗ Could not reach /api/health. Check the URL and CORS.";
     state.apiBase = prev;
+    state.directOnly = prevDirect;
     checkApi();
   });
 

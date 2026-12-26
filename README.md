@@ -12,13 +12,24 @@ A clean, responsive website to download videos and music in **full quality and m
 | `backend/Dockerfile`, `render.yaml` | One-click free backend hosting |
 | `sw.js` | Offline shell cache for PWA |
 
-## Quick start (website only)
+## Working app in one command (no licence, no API key, no cloud account)
+
+Install `yt-dlp` and `ffmpeg`, then run:
+
+```bash
+pip install -r backend/requirements.txt
+python3 backend/server.py
+```
+
+Open **http://localhost:8000** → paste a link → choose quality & FPS (or hit **⚡ Quick MAX download**) → done. The same server hosts the website **and** the download engine, so everything works immediately with zero configuration. On a phone with Termux, open `http://<phone-ip>:8000` from any browser on the same Wi-Fi.
+
+## Publish the website on GitHub Pages
 
 1. Create a GitHub repository and upload all files from this folder (including `.nojekyll`).
 2. Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch**, choose `main` and `/ (root)`, then **Save**.
 3. Your site will be live at `https://<username>.github.io/<repo>/` within a minute.
 
-Out of the box, the site supports **direct media links** (`.mp4`, `.mp3`, `.mov`, `.png`, `.jpg`, …) at original quality with no setup.
+GitHub Pages is static-only, so for platform links (YouTube, TikTok, …) the published site needs a backend — either run `python3 backend/server.py` locally and set **Settings → Backend API URL** to `http://localhost:8000` (or deploy `backend/` free on Render / Hugging Face). Direct media links (`.mp4`, `.mp3`, `.mov`, `.png`, `.jpg`, …) work on the static site with no backend.
 
 ## Unlock all platforms (YouTube, TikTok, Instagram, X, SoundCloud, 1000+ sites)
 

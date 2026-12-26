@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import json
+import mimetypes
 import os
 import re
 import shutil
@@ -29,6 +30,7 @@ from yt_dlp import YoutubeDL
 from yt_dlp.utils import DownloadError
 
 APP_TITLE = "Download video/music API"
+ROOT = Path(__file__).resolve().parent.parent  # project root (website files)
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8000"))
 JOBS_DIR = Path(os.getenv("JOBS_DIR", str(Path(tempfile.gettempdir()) / "dvm_jobs")))
@@ -399,10 +401,35 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", "0")
         self.end_headers()
 
+    def serve_static(self, raw_path: str) -> None:
+        """Serve the website from the project root so one command runs the whole app."""
+        path = urllib.parse.unquote(urllib.parse.urlparse(raw_path).path).lstrip("/")
+        if not path or path.endswith("/"):
+            path += "index.html"
+        root = ROOT.resolve()
+        target = (root / path).resolve()
+        if not str(target).startswith(str(root) + os.sep) or not target.is_file():
+            self.send_error(404, "Not found")
+            return
+        body = target.read_bytes()
+        ctype = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+        if ctype.startswith("text/") or ctype in ("application/javascript", "application/json", "image/svg+xml"):
+            ctype += "; charset=utf-8"
+        self.send_response(200)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(body)
+
     def do_GET(self) -> None:
         path = urllib.parse.urlparse(self.path).path
         parts = [p for p in path.split("/") if p]
         try:
+            if not parts or parts[0] != "api":
+                self.serve_static(path)
+                return
             if parts == ["api", "health"]:
                 self.send_json(200, {
                     "ok": True, "name": APP_TITLE,

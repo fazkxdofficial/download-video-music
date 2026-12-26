@@ -119,6 +119,8 @@ code { background: rgba(255,255,255,.08); padding: 2px 6px; border-radius: 6px; 
   padding: 5px 11px; border-radius: 999px; font-size: .8rem; cursor: pointer; transition: .2s;
 }
 .chip:hover, .paste-btn:hover { color: var(--text); border-color: var(--border-strong); background: rgba(255,255,255,.09); }
+.chip-max { border-color: rgba(0,212,255,.35); background: rgba(0,212,255,.1); color: #bfefff; font-weight: 700; }
+.chip-max:hover { border-color: var(--accent-2); background: rgba(0,212,255,.2); color: #fff; }
 .paste-btn { margin-left: auto; }
 
 /* Buttons */
