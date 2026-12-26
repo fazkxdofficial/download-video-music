@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: download-video-music
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: WORKERS
+        value: "2"
+      - key: JOB_TTL
+        value: "1800"

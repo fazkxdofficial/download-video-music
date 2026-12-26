@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d14">
+  <meta name="description" content="Download video and music in full quality and maximum FPS. MP4, MP3, MOV, PNG, JPG — from 480p up to 4K and 30 to 120 FPS when supported. Works on every platform.">
+  <title>Download video/music — Full Quality · Max FPS</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%236c5cff'/%3E%3Cstop offset='1' stop-color='%2300d4ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 10v28m0 0-10-10m10 10 10-10M14 44v4a6 6 0 0 0 6 6h24a6 6 0 0 0 6-6v-4' fill='none' stroke='white' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top" aria-label="Download video/music home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+          </svg>
+        </span>
+        <span class="brand-text">Download <em>video/music</em></span>
+      </a>
+      <div class="header-actions">
+        <span class="badge-live" id="apiBadge" title="Backend connection status"><i></i><span>Checking…</span></span>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="wrap main">
+    <section class="hero">
+      <span class="eyebrow"><span class="dot"></span> FULL QUALITY · MAXIMUM FPS · ALL PLATFORMS</span>
+      <h1>Save any video or music<span class="accent"> at its best.</span></h1>
+      <p class="subtitle">Paste a link and grab the original quality — 480p to 4K+, 30 to 120 FPS when the source supports it. Export as <b>MP4</b>, <b>MP3</b>, <b>MOV</b>, <b>PNG</b> or <b>JPG</b>.</p>
+    </section>
+
+    <section class="card search-card" id="dropZone">
+      <form id="urlForm" autocomplete="off">
+        <label class="sr-only" for="urlInput">Video or music link</label>
+        <div class="input-row">
+          <span class="input-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </span>
+          <input id="urlInput" type="url" inputmode="url" spellcheck="false" placeholder="Paste any video or music link (YouTube, TikTok, Instagram, X, SoundCloud, direct MP4…)" required>
+          <button class="btn btn-primary" id="analyzeBtn" type="submit">
+            <span class="btn-label">Analyze</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+          </button>
+        </div>
+      </form>
+      <div class="quick-row">
+        <span class="muted">Try:</span>
+        <button type="button" class="chip" data-demo="youtube">YouTube</button>
+        <button type="button" class="chip" data-demo="tiktok">TikTok</button>
+        <button type="button" class="chip" data-demo="instagram">Instagram</button>
+        <button type="button" class="chip" data-demo="soundcloud">SoundCloud</button>
+        <button type="button" class="chip" data-demo="direct">Direct MP4</button>
+        <button type="button" class="paste-btn" id="pasteBtn" type="button">📋 Paste from clipboard</button>
+      </div>
+    </section>
+
+    <section class="card result-card hidden" id="resultCard" aria-live="polite">
+      <div class="result-head">
+        <div class="thumb-wrap">
+          <img id="thumb" alt="Media thumbnail" loading="lazy">
+          <span class="duration" id="duration"></span>
+        </div>
+        <div class="result-meta">
+          <span class="source-tag" id="sourceTag"></span>
+          <h2 id="mediaTitle"></h2>
+          <p class="muted" id="mediaUploader"></p>
+          <div class="meta-pills" id="metaPills"></div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="control-group">
+        <div class="control-title">Output format</div>
+        <div class="format-tabs" id="formatTabs" role="tablist" aria-label="Output format">
+          <button class="fmt-tab active" data-ext="mp4" role="tab" aria-selected="true"><b>MP4</b><small>Video</small></button>
+          <button class="fmt-tab" data-ext="mp3" role="tab" aria-selected="false"><b>MP3</b><small>Audio 320k</small></button>
+          <button class="fmt-tab" data-ext="mov" role="tab" aria-selected="false"><b>MOV</b><small>QuickTime</small></button>
+          <button class="fmt-tab" data-ext="png" role="tab" aria-selected="false"><b>PNG</b><small>Cover</small></button>
+          <button class="fmt-tab" data-ext="jpg" role="tab" aria-selected="false"><b>JPG</b><small>Cover</small></button>
+        </div>
+      </div>
+
+      <div class="control-grid" id="videoControls">
+        <div class="control-group">
+          <label class="control-title" for="qualitySelect">Quality / Resolution</label>
+          <select id="qualitySelect">
+            <option value="best" selected>MAX — Best available (up to 4K / 8K)</option>
+            <option value="2160">2160p · 4K UHD</option>
+            <option value="1440">1440p · 2K QHD</option>
+            <option value="1080">1080p · Full HD</option>
+            <option value="720">720p · HD</option>
+            <option value="480">480p · SD</option>
+            <option value="360">360p</option>
+            <option value="240">240p</option>
+          </select>
+        </div>
+        <div class="control-group">
+          <label class="control-title" for="fpsSelect">Frame rate</label>
+          <select id="fpsSelect">
+            <option value="max" selected>MAX FPS available (30 / 60 / 120)</option>
+            <option value="120">120 FPS (if supported)</option>
+            <option value="60">60 FPS (if supported)</option>
+            <option value="30">30 FPS</option>
+            <option value="24">24 FPS</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-group hidden" id="audioInfo">
+        <div class="info-note">🎵 Highest quality audio track, encoded at 320 kbps MP3. No video, no quality loss beyond MP3 encoding.</div>
+      </div>
+      <div class="control-group hidden" id="imageInfo">
+        <div class="info-note">🖼️ Highest-resolution cover art / thumbnail in your chosen format.</div>
+      </div>
+
+      <details class="advanced" id="advancedBox">
+        <summary>Advanced: pick exact stream / format</summary>
+        <div class="stream-list" id="streamList"></div>
+      </details>
+
+      <div class="download-area">
+        <div class="progress-wrap hidden" id="progressWrap">
+          <div class="progress-top"><span id="progressText">Preparing…</span><span id="progressPct">0%</span></div>
+          <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+          <div class="progress-sub muted" id="progressSub"></div>
+        </div>
+        <div class="action-row">
+          <button class="btn btn-download" id="downloadBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-4-4m4 4 4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+            <span id="downloadBtnText">Download MP4 · Full Quality</span>
+          </button>
+          <button class="btn btn-ghost hidden" id="cancelBtn" type="button">Cancel</button>
+          <button class="btn btn-ghost hidden" id="refreshBtn" type="button">New link</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="features">
+      <div class="feature"><span class="f-icon">⚡</span><h3>True full quality</h3><p>No forced downscaling. Auto-picks the sharpest video and highest FPS the source actually offers.</p></div>
+      <div class="feature"><span class="f-icon">🎞️</span><h3>480p → 4K &amp; beyond</h3><p>240p, 360p, 480p, 720p, 1080p, 1440p, 2160p (4K), 8K — plus 30, 60, 120 FPS when supported.</p></div>
+      <div class="feature"><span class="f-icon">📦</span><h3>5 output formats</h3><p>MP4, MOV, MP3 (320 kbps), PNG and JPG cover art — ready for any device or editor.</p></div>
+      <div class="feature"><span class="f-icon">🌐</span><h3>Every platform</h3><p>Responsive web app for Windows, macOS, Linux, Android &amp; iOS. Installable as a PWA.</p></div>
+    </section>
+
+    <section class="card connect-card" id="connectCard">
+      <div>
+        <h2>Connect your download engine</h2>
+        <p class="muted" id="connectText">This site is a static GitHub Pages frontend. For 1000+ sites (YouTube, TikTok, Instagram, X…), connect the included free backend. Direct media links (MP4/MP3/PNG/JPG) work immediately without a backend.</p>
+      </div>
+      <div class="connect-actions">
+        <button class="btn btn-outline" id="openSettingsBtn" type="button">Set API URL</button>
+        <a class="btn btn-ghost" href="https://github.com/" target="_blank" rel="noopener noreferrer">Deploy guide ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>Download video/music · Full quality · Max FPS</span>
+      <span class="muted">For personal use only. Respect copyright and each platform's Terms of Service.</span>
+    </div>
+  </footer>
+
+  <!-- Settings dialog -->
+  <dialog class="modal" id="settingsModal">
+    <form id="settingsForm" method="dialog">
+      <div class="modal-head">
+        <h2>Settings</h2>
+        <button class="icon-btn" id="closeSettingsBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <p class="muted">Point this site at your own backend (from <code>backend/</code> in this repo). The URL is saved only in this browser.</p>
+      <label class="field-label" for="apiInput">Backend API URL</label>
+      <input id="apiInput" type="url" placeholder="https://your-app.onrender.com" spellcheck="false">
+      <div class="modal-buttons">
+        <button class="btn btn-ghost" id="clearApiBtn" type="button">Use direct links only</button>
+        <div class="spacer"></div>
+        <button class="btn btn-outline" id="testApiBtn" type="button">Test</button>
+        <button class="btn btn-primary" type="submit">Save</button>
+      </div>
+      <p class="test-result muted" id="testResult"></p>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
